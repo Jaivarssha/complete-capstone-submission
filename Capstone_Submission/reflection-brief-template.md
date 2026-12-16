@@ -56,7 +56,9 @@ The warm database contained 40 defects, but the SQL query selected only 17 relev
 
 **12. Crash recovery**
 
-The recovery logic uses a 30-minute staleness threshold. An incomplete recent run can resume, while an old incomplete run is treated as stale and starts fresh. Starting fresh with a summary of earlier findings can be more reliable because it avoids continuing from incomplete or outdated intermediate state. Evidence: `shift_monitor/recovery.py`, particularly `STALE_RESUME_THRESHOLD_MINUTES = 30`.
+**Fork Isolation and Finding Merge**
+
+The orchestration layer supports isolated investigations through session forking. When a hypothesis needs separate investigation, the `fork` function copies the main hot state into a dedicated folder for that hypothesis. Each fork maintains its own scratchpad, so investigation notes and findings do not directly modify the main session state. Once the investigation is complete, `merge_findings` appends the fork's findings to the main scratchpad without overwriting or rewriting existing entries. This ensures that parallel investigations remain isolated while allowing validated findings to be incorporated into the main orchestration workflow. The three fork-related tests verify this isolation and merge behaviour.
 
 **13. Small state**
 
